@@ -1,0 +1,36 @@
+# docker-compose.yml
+version: "3.9"
+
+services:
+  openclaw-gateway:
+    image: alpine/openclaw:latest  # 使用官方镜像，不自己构建
+    container_name: openclaw-gateway
+    restart: unless-stopped
+    ports:
+      - "18789:18789"              # 网关 HTTP/UI
+    entrypoint: ["/home/node/entrypoint.sh"]
+    command: ["--allow-unconfigured"]
+    environment:
+      NODE_ENV: production
+      # 如有需要，可以在这里追加 OpenClaw 自身的环境变量
+      # OPENCLAW_GATEWAY_TOKEN: "your-token"  # 也可以通过 CLI 生成 //openssl rand -hex 32  //127.0.0.1:18789?token=your-token //如果未设置在终端内输入并执行cat ～/.openclaw/openclaw.json | grep -A2 token这条命令来获取Token
+    volumes:
+      - ./entrypoint.sh:/home/node/entrypoint.sh:ro
+      # 把 OpenClaw 的配置目录持久化到本地 ./config
+      - ./config:/home/node/.openclaw
+      # 把工作区目录持久化到本地 ./workspace
+      - ./workspace:/home/node/.openclaw/workspace
+
+  openclaw-cli:
+    image: alpine/openclaw:latest   # 同一个镜像，作为 CLI 容器
+    container_name: openclaw-cli
+    # CLI 一般是按需运行，不需要一直启动
+    profiles: ["cli"]
+    working_dir: /app
+    environment:
+      NODE_ENV: production
+    volumes:
+      - ./config:/home/node/.openclaw
+      - ./workspace:/home/node/.openclaw/workspace
+    entrypoint: ["sleep", "infinity"]
+
