@@ -1,0 +1,18 @@
+# docker-compose-host.yaml - Host 网络模式测试版
+# 优点：不需要端口映射，不需要修改 bind 配置，性能更好
+# 缺点：端口不能冲突，多个实例需要用不同端口
+
+services:
+  openclaw-gateway:
+    image: alpine/openclaw:latest
+    container_name: openclaw-gateway-host
+    restart: unless-stopped
+    network_mode: host  # 👈 使用主机网络，不需要端口映射
+    # 注意：host 模式下不需要 ports 配置
+    environment:
+      NODE_ENV: production
+    volumes:
+      # 把 OpenClaw 的配置目录持久化到本地 ./config-host
+      - ./config-host:/home/node/.openclaw
+      # 把工作区目录持久化到本地 ./workspace-host
+      - ./workspace-host:/home/node/.openclaw/workspace
